@@ -8,7 +8,19 @@ import { ThemeToggle } from "./ThemeToggle";
 import { LangSwitch } from "./LangSwitch";
 import { T } from "@/lib/i18n";
 
-export function Navbar({ lang, wa, isAdmin = false }: { lang: "en" | "hi"; wa: string; isAdmin?: boolean }) {
+export function Navbar({
+  lang,
+  wa,
+  isAdmin = false,
+  logoUrl = "/logo.png",
+  logoLightUrl = "/logo-light.png",
+}: {
+  lang: "en" | "hi";
+  wa: string;
+  isAdmin?: boolean;
+  logoUrl?: string;
+  logoLightUrl?: string;
+}) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
   const n = T[lang].nav;
@@ -41,7 +53,8 @@ export function Navbar({ lang, wa, isAdmin = false }: { lang: "en" | "hi"; wa: s
     <header className="site-header sticky top-0 z-50 border-b border-line bg-white/90 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 sm:px-6">
         <Link href="/" aria-label="Lotus Online Services home" className="shrink-0">
-          <Image src="/logo.svg" alt="Lotus Online Services" width={140} height={44} priority className="h-11 w-auto" />
+          <Image src={logoUrl} alt="Lotus Online Services" width={367} height={240} priority unoptimized className="h-12 w-auto dark:hidden" />
+          <Image src={logoLightUrl} alt="Lotus Online Services" width={367} height={240} priority unoptimized className="hidden h-12 w-auto dark:block" />
         </Link>
 
         <nav className="ml-4 hidden items-center gap-0.5 lg:flex" aria-label="Main">

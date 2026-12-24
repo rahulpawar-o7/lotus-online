@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { requireAdmin } from "@/lib/admin";
 import { logout } from "@/lib/auth-actions";
+import { getSettings, siteLogoLight } from "@/lib/content";
 import { ThemeToggle } from "@/components/ThemeToggle";
 
 export const metadata = { title: "Owner Dashboard", robots: { index: false, follow: false } };
@@ -39,8 +40,9 @@ const MORE_NAV = [
 ];
 
 export default async function Panel({ children }: { children: React.ReactNode }) {
-  const { admin } = await requireAdmin();
+  const [{ admin }, s] = await Promise.all([requireAdmin(), getSettings()]);
   const isOwner = admin.role === "owner";
+  const logoLightUrl = siteLogoLight(s);
   const primary = PRIMARY_NAV.filter((item) => !item.ownerOnly || isOwner);
   const more = MORE_NAV.filter((item) => !item.ownerOnly || isOwner);
   return (
@@ -48,7 +50,7 @@ export default async function Panel({ children }: { children: React.ReactNode })
       <aside className="bg-navy text-white lg:min-h-screen">
         <div className="flex items-center justify-between gap-3 p-4 lg:block lg:p-6">
           <div className="flex items-center justify-between gap-2">
-            <Image src="/logo-light.svg" alt="Lotus" width={130} height={42} className="h-10 w-auto" />
+            <Image src={logoLightUrl} alt="Lotus Online Services" width={367} height={240} unoptimized className="h-12 w-auto" />
             <div className="rounded-full bg-white/10 text-white [&_button]:text-white [&_button:hover]:bg-white/20">
               <ThemeToggle />
             </div>

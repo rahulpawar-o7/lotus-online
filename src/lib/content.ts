@@ -7,12 +7,17 @@ import { PHONES, EMAIL, WHATSAPP } from "@/lib/site";
 export type Settings = {
   name: string; phone_1: { name: string; number: string }; phone_2: { name: string; number: string };
   whatsapp: string; email: string; address: string; hours: string; maps_url: string; maps_embed_url?: string;
+  logo_url?: string; logo_light_url?: string;
   social: { facebook?: string; instagram?: string; youtube?: string }; footer_note?: string; seo_title?: string; seo_description?: string;
 };
 export const DEFAULT_SETTINGS: Settings = {
   name: "LOTUS ONLINE SERVICES", phone_1: PHONES[0], phone_2: PHONES[1], whatsapp: WHATSAPP, email: EMAIL,
-  address: "In front of GDC College, Dadaji Mandir Marg, Padawa, Khandwa, Madhya Pradesh 450001", hours: "", maps_url: "", maps_embed_url: "", social: {},
+  address: "In front of GDC College, Dadaji Mandir Marg, Padawa, Khandwa, Madhya Pradesh 450001", hours: "", maps_url: "", maps_embed_url: "",
+  logo_url: "", logo_light_url: "", social: {},
 };
+
+export const siteLogo = (s: Pick<Settings, "logo_url">) => s.logo_url || "/logo.png";
+export const siteLogoLight = (s: Pick<Settings, "logo_url" | "logo_light_url">) => s.logo_light_url || s.logo_url || "/logo-light.png";
 
 export const getSettings = cache(async (): Promise<Settings> => {
   if (!configured()) return DEFAULT_SETTINGS;

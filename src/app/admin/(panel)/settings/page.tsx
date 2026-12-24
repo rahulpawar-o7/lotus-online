@@ -1,6 +1,6 @@
 import { requireOwner } from "@/lib/admin";
 import { saveSettings } from "@/lib/admin-actions";
-import { getSettings } from "@/lib/content";
+import { getSettings, siteLogo, siteLogoLight } from "@/lib/content";
 import { F, Notice, inputCls, areaCls } from "@/components/AdminBits";
 
 export const dynamic = "force-dynamic";
@@ -8,12 +8,47 @@ export default async function Settings({ searchParams }: { searchParams: Promise
   const sp = await searchParams;
   await requireOwner();
   const s = await getSettings();
+  const lightPreview = siteLogo(s);
+  const darkPreview = siteLogoLight(s);
   return (
     <div className="mx-auto max-w-3xl">
       <h1 className="font-display text-3xl font-semibold">Website Settings</h1>
-      <p className="mt-1 mb-5 text-sm text-slate-soft">Changes here appear on the public website straight away.</p>
+      <p className="mt-1 mb-5 text-sm text-slate-soft">Changes here appear on the public website and dashboard straight away.</p>
       <Notice saved={sp.saved} err={sp.err} />
-      <form action={saveSettings} className="grid gap-5 rounded-xl border border-line bg-white p-6">
+      <form action={saveSettings} encType="multipart/form-data" className="grid gap-5 rounded-xl border border-line bg-white p-6">
+        <section className="rounded-xl border border-line bg-paper/60 p-4">
+          <h2 className="font-display text-lg font-semibold">Website Logo</h2>
+          <p className="mt-0.5 mb-4 text-xs text-slate-soft">Upload a PNG/WebP/JPG (max 3 MB). Transparent PNG looks sharpest. Changes update Navbar, Footer, Splash screen, Login page and Admin Sidebar instantly.</p>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="rounded-lg border border-line bg-white p-3">
+              <p className="text-xs font-semibold text-navy">Main logo (Light mode)</p>
+              <div className="mt-2 grid h-20 place-items-center rounded bg-slate-50 p-2">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={lightPreview} alt="Current light logo" className="max-h-16 w-auto object-contain" />
+              </div>
+              <input name="logo" type="file" accept="image/png,image/jpeg,image/webp" className="mt-3 w-full text-xs" />
+              {s.logo_url && (
+                <label className="mt-2 inline-flex items-center gap-1.5 text-xs text-red-600">
+                  <input type="checkbox" name="remove_logo" className="h-3.5 w-3.5" />Reset to default logo
+                </label>
+              )}
+            </div>
+            <div className="rounded-lg border border-line bg-white p-3">
+              <p className="text-xs font-semibold text-navy">Dark mode / Footer / Sidebar logo</p>
+              <div className="mt-2 grid h-20 place-items-center rounded bg-[#0B1628] p-2">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={darkPreview} alt="Current dark logo" className="max-h-16 w-auto object-contain" />
+              </div>
+              <input name="logo_light" type="file" accept="image/png,image/jpeg,image/webp" className="mt-3 w-full text-xs" />
+              {s.logo_light_url && (
+                <label className="mt-2 inline-flex items-center gap-1.5 text-xs text-red-600">
+                  <input type="checkbox" name="remove_logo_light" className="h-3.5 w-3.5" />Reset to default dark logo
+                </label>
+              )}
+            </div>
+          </div>
+        </section>
+
         <F label="Business name"><input name="name" required defaultValue={s.name} className={inputCls} /></F>
         <div className="grid gap-4 sm:grid-cols-2">
           <F label="Contact 1 name"><input name="p1_name" defaultValue={s.phone_1.name} className={inputCls} /></F>

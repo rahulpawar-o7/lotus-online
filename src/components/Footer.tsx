@@ -3,7 +3,7 @@ import Image from "next/image";
 import { Phone, Mail, MapPin } from "lucide-react";
 import { T, type Lang } from "@/lib/i18n";
 import type { Cat } from "@/data/services";
-import type { Settings } from "@/lib/content";
+import { siteLogoLight, type Settings } from "@/lib/content";
 
 export function Footer({ lang, s, cats, isAdmin = false }: { lang: Lang; s: Settings; cats: Cat[]; isAdmin?: boolean }) {
   const PHONES = [s.phone_1, s.phone_2].filter((p) => p?.number);
@@ -13,7 +13,7 @@ export function Footer({ lang, s, cats, isAdmin = false }: { lang: Lang; s: Sett
     <footer className="mt-24 bg-navy text-white/80">
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-4">
         <div>
-          <Image src="/logo-light.svg" alt="Lotus Online Services" width={160} height={52} className="h-12 w-auto" />
+          <Image src={siteLogoLight(s)} alt="Lotus Online Services" width={367} height={240} unoptimized className="h-16 w-auto" />
           <p className="mt-4 text-sm leading-relaxed">{t.footBlurb}</p>
         </div>
         <div>

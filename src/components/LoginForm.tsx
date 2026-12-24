@@ -5,7 +5,17 @@ import Link from "next/link";
 import { Mail, Lock, ArrowLeft } from "lucide-react";
 import { login, sendMagicLink, type LoginState } from "@/lib/auth-actions";
 
-export function LoginForm({ dbReady, notice }: { dbReady: boolean; notice?: string }) {
+export function LoginForm({
+  dbReady,
+  notice,
+  logoUrl = "/logo.png",
+  logoLightUrl = "/logo-light.png",
+}: {
+  dbReady: boolean;
+  notice?: string;
+  logoUrl?: string;
+  logoLightUrl?: string;
+}) {
   const [mode, setMode] = useState<"otp" | "password">("password");
   const [pwState, pwAction, pwPending] = useActionState<LoginState, FormData>(login, {});
   const [otpState, otpAction, otpPending] = useActionState<LoginState, FormData>(sendMagicLink, {});
@@ -13,7 +23,8 @@ export function LoginForm({ dbReady, notice }: { dbReady: boolean; notice?: stri
   return (
     <div className="grid min-h-screen place-items-center bg-navy px-4 py-10">
       <div className="w-full max-w-sm rounded-2xl bg-white p-8 shadow-2xl">
-        <Image src="/logo.svg" alt="Lotus Online Services" width={160} height={52} className="mx-auto h-14 w-auto" priority />
+        <Image src={logoUrl} alt="Lotus Online Services" width={367} height={240} priority unoptimized className="mx-auto h-24 w-auto dark:hidden" />
+        <Image src={logoLightUrl} alt="Lotus Online Services" width={367} height={240} priority unoptimized className="mx-auto hidden h-24 w-auto dark:block" />
         <h1 className="mt-5 text-center font-display text-2xl font-semibold text-navy">Owner Sign In</h1>
         <p className="mt-1 text-center text-xs text-slate-soft">
           Ek baar sign in karein — is browser par aap dashboard se services, vacancies aur schemes seedhe manage kar sakte hain.

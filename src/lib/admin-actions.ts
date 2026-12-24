@@ -192,17 +192,34 @@ export async function saveSettings(fd: FormData) {
   const { db, user } = await requireOwner();
   const p = settings.safeParse(Object.fromEntries(fd));
   if (!p.success) return back("/admin/settings", "err", p.error.issues[0].message);
+
+  // Preserve existing custom logos unless replaced or reset
+  const { data: existingRow } = await db.from("site_settings").select("value").eq("key", "business").maybeSingle();
+  const prev = (existingRow?.value ?? {}) as { logo_url?: string; logo_light_url?: string };
+
+  const logoFile = fd.get("logo") as File | null;
+  const logoLightFile = fd.get("logo_light") as File | null;
+  const logoUp = await uploadFile(db, user.id, logoFile, "image");
+  if (logoUp.error) return back("/admin/settings", "err", logoUp.error);
+  const logoLightUp = await uploadFile(db, user.id, logoLightFile, "image");
+  if (logoLightUp.error) return back("/admin/settings", "err", logoLightUp.error);
+
+  const logo_url = logoUp.url ? logoUp.url : (fd.get("remove_logo") === "on" ? "" : (prev.logo_url ?? ""));
+  const logo_light_url = logoLightUp.url ? logoLightUp.url : (fd.get("remove_logo_light") === "on" ? "" : (prev.logo_light_url ?? ""));
+
   const d = p.data;
   const value = {
     name: d.name, phone_1: { name: d.p1_name, number: d.p1_num }, phone_2: { name: d.p2_name ?? "", number: d.p2_num ?? "" },
     whatsapp: `91${d.p1_num}`, email: d.email, address: d.address, hours: d.hours ?? "", maps_url: d.maps_url ?? "",
     maps_embed_url: extractMapsEmbedUrl(d.maps_embed_url) ?? "",
+    logo_url,
+    logo_light_url,
     social: { facebook: d.facebook ?? "", instagram: d.instagram ?? "", youtube: d.youtube ?? "" },
     footer_note: d.footer_note ?? "", seo_title: d.seo_title ?? "", seo_description: d.seo_description ?? "",
   };
   const { error } = await db.from("site_settings").upsert({ key: "business", value, updated_at: new Date().toISOString() });
   if (error) return back("/admin/settings", "err", error.message);
-  await audit(db, user.id, "update", "site_settings", "business");
+  await audit(db, user.id, "update", "site_settings", "business", { logo_changed: !!(logoUp.url || logoLightUp.url || fd.get("remove_logo") === "on" || fd.get("remove_logo_light") === "on") });
   publicRefresh(); return back("/admin/settings", "saved");
 }
 

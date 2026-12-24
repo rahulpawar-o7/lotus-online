@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { getCurrentAdmin } from "@/lib/admin";
+import { getSettings, siteLogo, siteLogoLight } from "@/lib/content";
 import { configured } from "@/lib/updates";
 import { LoginForm } from "@/components/LoginForm";
 
@@ -17,7 +18,7 @@ export default async function LoginPage({
 }) {
   const admin = await getCurrentAdmin();
   if (admin) redirect("/admin");
-  const sp = await searchParams;
+  const [sp, s] = await Promise.all([searchParams, getSettings()]);
   const notice = sp.e ? ERRORS[sp.e] : undefined;
-  return <LoginForm dbReady={configured()} notice={notice} />;
+  return <LoginForm dbReady={configured()} notice={notice} logoUrl={siteLogo(s)} logoLightUrl={siteLogoLight(s)} />;
 }

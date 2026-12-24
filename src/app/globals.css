@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
   --color-navy: #0F2A44;
@@ -87,7 +88,6 @@ html.dark {
 .dark .bg-orange { color: #0B1628; }
 .dark .hover\:bg-paper:hover { background-color: #1A3254; }
 .dark .hover\:text-navy:hover { color: #FFB547; }
-.dark img[src*="logo.svg"] { content: url("/logo-light.svg"); }
 
 /* Inputs & Tables */
 .dark input, .dark select, .dark textarea { background: #0E1F38; color: #F1F5F9; border-color: #25466F; }
