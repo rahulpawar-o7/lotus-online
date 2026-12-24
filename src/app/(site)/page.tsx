@@ -114,7 +114,7 @@ export default async function Home() {
           {POPULAR.map((slug) => SERVICES.find((s) => s.slug === slug)).map((s) => s && (
             <Link key={s.slug} href={`/services/${s.slug}`} className="hl p-2 text-sm font-semibold">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={serviceImage(s) ?? "/emblem.svg"} alt="" loading="lazy" className="mx-auto h-28 w-28 rounded-full bg-white object-cover shadow" />
+              <img src={serviceImage(s) ?? "/emblem.png"} alt="" loading="lazy" className="mx-auto h-28 w-28 rounded-full bg-white object-cover shadow" />
               <span className="mt-3 block">{lang === "hi" ? s.hi : s.en}</span>
             </Link>
           ))}
