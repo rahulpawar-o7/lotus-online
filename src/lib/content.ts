@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { supabaseServer } from "@/lib/supabase/server";
 import { configured } from "@/lib/updates";
 import { SERVICES, CATEGORIES, type Svc, type Cat } from "@/data/services";
@@ -13,16 +14,16 @@ export const DEFAULT_SETTINGS: Settings = {
   address: "In front of GDC College, Dadaji Mandir Marg, Padawa, Khandwa, Madhya Pradesh 450001", hours: "", maps_url: "", maps_embed_url: "", social: {},
 };
 
-export async function getSettings(): Promise<Settings> {
+export const getSettings = cache(async (): Promise<Settings> => {
   if (!configured()) return DEFAULT_SETTINGS;
   try {
     const db = await supabaseServer();
     const { data } = await db.from("site_settings").select("value").eq("key", "business").maybeSingle();
     return data?.value ? { ...DEFAULT_SETTINGS, ...(data.value as Partial<Settings>) } : DEFAULT_SETTINGS;
   } catch { return DEFAULT_SETTINGS; }
-}
+});
 
-export async function getCategories(): Promise<Cat[]> {
+export const getCategories = cache(async (): Promise<Cat[]> => {
   if (!configured()) return CATEGORIES;
   try {
     const db = await supabaseServer();
@@ -30,10 +31,10 @@ export async function getCategories(): Promise<Cat[]> {
     if (data?.length) return data.map((c) => ({ slug: c.slug, en: c.name_en, hi: c.name_hi ?? c.name_en, icon: c.icon ?? "Layers" }));
   } catch {}
   return CATEGORIES;
-}
+});
 
 // Live services come from the database; the static list is only a fallback before Supabase is connected.
-export async function getServices(): Promise<Svc[]> {
+export const getServices = cache(async (): Promise<Svc[]> => {
   if (!configured()) return SERVICES;
   try {
     const db = await supabaseServer();
@@ -58,14 +59,14 @@ export async function getServices(): Promise<Svc[]> {
     }
   } catch {}
   return SERVICES;
-}
+});
 
 export type Banner = { id: string; title: string; subtitle: string | null; image_url: string | null; cta_label: string | null; cta_url: string | null };
-export async function getBanners(): Promise<Banner[]> {
+export const getBanners = cache(async (): Promise<Banner[]> => {
   if (!configured()) return [];
   try {
     const db = await supabaseServer();
     const { data } = await db.from("banners").select("id,title,subtitle,image_url,cta_label,cta_url").eq("is_active", true).order("sort_order").limit(4);
     return (data as Banner[]) ?? [];
   } catch { return []; }
-}
+});
