@@ -18,7 +18,11 @@ export const metadata: Metadata = {
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const lang = await getLang();
   return (
-    <html lang={lang === "hi" ? "hi" : "en"}>
+    <html lang={lang === "hi" ? "hi" : "en"} suppressHydrationWarning>
+      <head>
+        {/* apply the saved theme before first paint */}
+        <script dangerouslySetInnerHTML={{ __html: `try{if(localStorage.getItem("theme")==="dark")document.documentElement.classList.add("dark")}catch(e){}` }} />
+      </head>
       <body className="min-h-screen antialiased">{children}</body>
     </html>
   );

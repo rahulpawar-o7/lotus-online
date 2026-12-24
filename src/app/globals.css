@@ -18,3 +18,55 @@ html { scroll-behavior: smooth; }
 body { background: var(--color-paper); color: var(--color-navy); font-family: var(--font-sans); }
 :focus-visible { outline: 3px solid var(--color-orange); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+
+.splash { position: fixed; inset: 0; z-index: 99; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; background: #fff; font-weight: 600; animation: splash-out .5s ease 1.1s forwards; pointer-events: none; }
+.splash img { width: min(70vw, 320px); animation: splash-in .7s cubic-bezier(.2,1.4,.4,1) both; }
+.splash p { animation: splash-in .5s ease .35s both; }
+@keyframes splash-in { from { opacity: 0; transform: scale(.7) translateY(16px); } }
+@keyframes splash-out { to { opacity: 0; visibility: hidden; } }
+@media (prefers-reduced-motion: reduce) { .splash { display: none; } }
+
+/* Dark theme: navy #16284c (page), #2c2830 (cards), amber #ffb547 (accent) */
+.theme-sun { display: none; }
+html.dark { color-scheme: dark; --color-orange: #ffb547; --color-orange-700: #ffc56e; --color-line: #4a4450; --color-slate-soft: #cfc6b8; }
+.dark body { background: #16284c; color: #f5efe2; }
+.dark .theme-sun { display: block; }
+.dark .theme-moon { display: none; }
+.dark .bg-white, .dark .bg-white\/90, .dark .bg-paper, .dark .bg-paper\/95, .dark .splash, .dark footer { background-color: #2c2830; }
+.dark .bg-navy { background-color: #16284c; }
+.dark .bg-navy-900 { background-color: #2c2830; }
+.dark .text-navy, .dark .text-navy\/85, .dark .text-navy\/80, .dark .text-navy\/70 { color: #f5efe2; }
+.dark .border-navy { border-color: #ffb547; }
+.dark a.bg-navy, .dark button.bg-navy { background-color: #2c2830; box-shadow: inset 0 0 0 1px #ffb547; }
+.dark .bg-orange { color: #16284c; }
+.dark img[src*="logo.svg"] { content: url("/logo-light.svg"); }
+.dark input, .dark select, .dark textarea { background: #2c2830; color: #f5efe2; }
+.dark table thead { background-color: #221f33; }
+.dark .bg-emerald-50 { background-color: rgba(16, 185, 129, 0.16); }
+.dark .bg-slate-100 { background-color: rgba(148, 163, 184, 0.16); }
+.dark .text-slate-600 { color: #cbd5e1; }
+.dark .bg-red-50 { background-color: rgba(239, 68, 68, 0.16); }
+.dark .text-red-700, .dark .text-red-600 { color: #fca5a5; }
+.dark .text-emerald-700, .dark .text-emerald-800 { color: #6ee7b7; }
+.dark .bg-sky-50 { background-color: rgba(56, 189, 248, 0.16); }
+.dark .text-sky-700 { color: #7dd3fc; }
+.dark .text-orange-700 { color: #ffc56e; }
+
+/* Dark mode service cards */
+.dark .svc-card { background: linear-gradient(170deg, #2c2830 55%, #221f33); border-color: #ffb54740; border-top: 3px solid #ffb547; border-radius: 18px; box-shadow: 0 10px 24px #0006; text-align: center; }
+.dark .svc-card:hover { border-color: #ffb547; }
+.dark .svc-card a:has(.svc-icon) { aspect-ratio: auto; background: transparent; padding-top: 1.5rem; }
+.dark .svc-card .svc-icon { width: 7rem; height: 7rem; margin: 0 auto; padding: 0; object-fit: cover; border-radius: 50%; box-shadow: 0 0 0 4px #16284c, 0 0 0 6px #ffb547; }
+.dark .svc-card a:has(.svc-icon) ~ div > div:first-child { display: none; }
+
+/* Light mode service cards, same layout as dark */
+html:not(.dark) .svc-card { border-top: 3px solid #ffb547; border-radius: 18px; text-align: center; }
+html:not(.dark) .svc-card a:has(.svc-icon) { aspect-ratio: auto; background: transparent; padding-top: 1.5rem; }
+html:not(.dark) .svc-card .svc-icon { width: 7rem; height: 7rem; margin: 0 auto; padding: 0; object-fit: cover; border-radius: 50%; box-shadow: 0 0 0 4px #fff, 0 0 0 6px #ffb547; }
+html:not(.dark) .svc-card a:has(.svc-icon) ~ div > div:first-child { display: none; }
+
+/* Cursor / keyboard / touch highlight for service, contact and home fields */
+.hl, .svc-card { transition: transform .2s, box-shadow .2s, background-color .2s; border-radius: 14px; }
+.hl:hover, .hl:focus-visible, .hl:focus-within, .hl:active, .svc-card:hover, .svc-card:focus-within { transform: translateY(-5px); box-shadow: 0 0 0 2px #ffb547, 0 12px 28px #ffb54755; }
+html:not(.dark) .hl:not(.bg-navy):hover, html:not(.dark) .svc-card:hover { background: #fff6e8; }
+.dark .hl:hover, .dark .svc-card:hover { background: #383341; }

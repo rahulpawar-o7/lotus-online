@@ -1,7 +1,7 @@
 export type Lang = "en" | "hi";
 export const T = {
   en: {
-    nav: { home: "Home", about: "About Us", services: "Our Services", updates: "Government Updates", vacancies: "Latest Vacancies", schemes: "Schemes", contact: "Contact Us", assist: "Get Assistance", search: "Search" },
+    nav: { home: "Home", about: "About Us", services: "Our Services", updates: "Government Updates", vacancies: "Latest Vacancies", schemes: "Schemes", contact: "Contact Us", assist: "Get Assistance", search: "Search", signIn: "Sign In", dashboard: "Dashboard" },
     heroEyebrow: "Khandwa · Madhya Pradesh",
     heroTitle: "Your Digital Services Partner",
     heroSub: "Government Services, Business Registrations & Digital Solutions – All Under One Roof.",
@@ -25,7 +25,7 @@ export const T = {
     footBlurb: "Government services, business registrations and digital solutions for Khandwa and nearby areas.",
   },
   hi: {
-    nav: { home: "होम", about: "हमारे बारे में", services: "हमारी सेवाएं", updates: "सरकारी अपडेट", vacancies: "नवीनतम भर्तियां", schemes: "योजनाएं", contact: "संपर्क करें", assist: "सहायता लें", search: "खोजें" },
+    nav: { home: "होम", about: "हमारे बारे में", services: "हमारी सेवाएं", updates: "सरकारी अपडेट", vacancies: "नवीनतम भर्तियां", schemes: "योजनाएं", contact: "संपर्क करें", assist: "सहायता लें", search: "खोजें", signIn: "साइन इन", dashboard: "डैशबोर्ड" },
     heroEyebrow: "खंडवा · मध्यप्रदेश",
     heroTitle: "आपका डिजिटल सेवा साथी",
     heroSub: "सरकारी सेवाएं, बिज़नेस रजिस्ट्रेशन और डिजिटल समाधान – सब एक ही छत के नीचे।",

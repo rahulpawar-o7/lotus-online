@@ -15,7 +15,7 @@ export default async function Contact() {
   const PHONES = [s.phone_1, s.phone_2].filter((p) => p?.number); const EMAIL = s.email;
   const MAP = s.maps_url || "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(s.name + " " + s.address);
   const EMBED = extractMapsEmbedUrl(s.maps_embed_url) ?? buildFallbackMapsEmbedUrl(`${s.name}, ${s.address}`);
-  const card = "rounded-xl border border-line bg-white p-5";
+  const card = "hl rounded-xl border border-line bg-white p-5";
   return (
     <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
       <h1 className="font-display text-4xl font-semibold">{t.nav.contact}</h1>

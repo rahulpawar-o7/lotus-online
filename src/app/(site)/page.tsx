@@ -3,21 +3,32 @@ import { Check, ArrowRight, MessageCircle, FileText, Briefcase, GraduationCap, L
 import { T } from "@/lib/i18n";
 import { getLang } from "@/lib/lang";
 import { getServices, getCategories, getBanners } from "@/lib/content";
-import { ServiceCard } from "@/components/ServiceCard";
+import { serviceImage } from "@/data/services";
 import { Icon } from "@/components/Icon";
 import { waLink } from "@/lib/site";
 import { listUpdates } from "@/lib/updates";
 import { kindPath, statusOf } from "@/lib/status";
 import { StatusBadge, fmt } from "@/components/UpdateList";
+import { pickLangRequired } from "@/lib/bilingual";
 
+const POPULAR = ["pan-card", "gst-registration", "income-certificate", "domicile-certificate", "itr-filing", "mp-online", "gumasta", "digital-signature"];
+const STEPS = {
+  en: ["WhatsApp or call us", "Bring your documents to our office", "We help you complete the application"],
+  hi: ["व्हाट्सऐप या कॉल करें", "दस्तावेज़ लेकर ऑफिस आएं", "आवेदन पूरा करने में हम मदद करेंगे"],
+};
 const BOARD = ["startup-registration", "gst-registration", "trademark-registration", "iso-certificate", "digital-signature", "pan-card", "itr-filing", "fssai", "e-tender", "iec"];
 
 export const dynamic = "force-dynamic";
 export default async function Home() {
   const lang = await getLang();
   const t = T[lang];
-  const [SERVICES, CATEGORIES, banners] = await Promise.all([getServices(), getCategories(), getBanners()]);
-  const latest = (await listUpdates(["scheme", "vacancy", "scholarship", "admission", "result", "exam", "admit_card", "announcement"])).slice(0, 6);
+  const [SERVICES, CATEGORIES, banners, allLatest] = await Promise.all([
+    getServices(),
+    getCategories(),
+    getBanners(),
+    listUpdates(["scheme", "vacancy", "scholarship", "admission", "result", "exam", "admit_card", "announcement"]),
+  ]);
+  const latest = allLatest.slice(0, 6);
   const board = BOARD.map((b) => SERVICES.find((s) => s.slug === b)!).filter(Boolean);
   return (
     <>
@@ -40,8 +51,9 @@ export default async function Home() {
             <p className="mt-6 max-w-xl border-l-2 border-orange pl-4 text-sm text-white/80">{t.price}</p>
           </div>
 
-          {/* signboard-style panel, echoing the shop's own board */}
           <div className="relative mx-auto w-full max-w-md">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/hero.webp" alt="" width={1000} height={760} fetchPriority="high" className="mb-6 h-auto w-full" />
             <div className="rounded-2xl bg-white p-1 shadow-2xl shadow-black/30">
               <div className="rounded-xl bg-navy-900 p-6 ring-1 ring-white/10">
                 <div className="flex items-center justify-between border-b border-white/10 pb-4">
@@ -85,7 +97,7 @@ export default async function Home() {
             const ic = [FileText, Briefcase, Landmark, MessageCircle][i];
             const I = ic;
             return (
-              <div key={h} className="bg-white p-6">
+              <div key={h} className="hl bg-white p-6">
                 <I className="h-6 w-6 text-orange" />
                 <h3 className="mt-3 font-display text-base font-semibold">{h}</h3>
                 <p className="mt-1 text-sm text-slate-soft">{d}</p>
@@ -95,39 +107,53 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* SERVICES */}
-      <section className="mx-auto max-w-7xl px-4 pt-20 sm:px-6">
-        <div className="max-w-2xl">
-          <h2 className="font-display text-3xl font-semibold sm:text-4xl">{t.svcTitle}</h2>
-          <p className="mt-3 text-slate-soft">{t.svcSub}</p>
-        </div>
-        <div className="mt-8 flex flex-wrap gap-2">
-          {CATEGORIES.map((c) => (
-            <Link key={c.slug} href={`/services#${c.slug}`} className="inline-flex items-center gap-2 rounded-full border border-line bg-white px-4 py-2 text-sm font-medium hover:border-orange hover:text-orange">
-              <Icon name={c.icon} className="h-4 w-4" />{lang === "hi" ? c.hi : c.en}
+      {/* POPULAR */}
+      <section className="mx-auto max-w-7xl px-4 pt-20 text-center sm:px-6">
+        <h2 className="font-display text-3xl font-semibold">{lang === "hi" ? "लोकप्रिय सेवाएं" : "Popular services"}</h2>
+        <div className="mt-8 grid grid-cols-2 gap-6 sm:grid-cols-4">
+          {POPULAR.map((slug) => SERVICES.find((s) => s.slug === slug)).map((s) => s && (
+            <Link key={s.slug} href={`/services/${s.slug}`} className="hl p-2 text-sm font-semibold">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={serviceImage(s) ?? "/emblem.svg"} alt="" loading="lazy" className="mx-auto h-28 w-28 rounded-full bg-white object-cover shadow" />
+              <span className="mt-3 block">{lang === "hi" ? s.hi : s.en}</span>
             </Link>
           ))}
         </div>
-        <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {SERVICES.filter((s) => ["startup-registration","gst-registration","trademark-registration","digital-signature","pan-card","itr-filing","fssai","income-certificate","iec"].includes(s.slug)).map((s) => (
-            <ServiceCard key={s.slug} s={s} lang={lang} learn={t.learn} enquire={t.enquire} />
+      </section>
+
+      {/* CATEGORIES */}
+      <section className="mx-auto mt-20 max-w-7xl px-4 sm:px-6">
+        <h2 className="font-display text-3xl font-semibold">{t.svcTitle}</h2>
+        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {CATEGORIES.map((c) => (
+            <Link key={c.slug} href={`/services#${c.slug}`} className="hl flex items-center gap-4 rounded-xl bg-navy p-5 text-white hover:bg-navy-700">
+              <Icon name={c.icon} className="h-7 w-7 shrink-0 text-orange" />
+              <span className="flex-1 font-semibold">{lang === "hi" ? c.hi : c.en}</span><ArrowRight className="h-4 w-4" />
+            </Link>
           ))}
-        </div>
-        <div className="mt-8 text-center">
-          <Link href="/services" className="inline-flex items-center gap-2 rounded-full bg-navy px-6 py-3 font-semibold text-white hover:bg-navy-700">{t.viewAll}<ArrowRight className="h-4 w-4" /></Link>
         </div>
       </section>
 
-      {/* LATEST (real, published data only) */}
+      {/* HOW IT WORKS */}
+      <section className="mx-auto mt-20 max-w-7xl px-4 sm:px-6">
+        <h2 className="font-display text-3xl font-semibold">{lang === "hi" ? "काम कैसे होता है" : "How it works"}</h2>
+        <ol className="mt-6 grid gap-6 md:grid-cols-3">
+          {STEPS[lang].map((x, i) => (
+            <li key={x} className="hl border-t-4 border-orange p-4"><span className="font-display text-4xl font-semibold text-orange">{i + 1}</span><p className="mt-2 font-medium">{x}</p></li>
+          ))}
+        </ol>
+      </section>
+
+      {/* LATEST */}
       {latest.length > 0 && (
         <section className="mx-auto mt-20 max-w-7xl px-4 sm:px-6">
           <h2 className="font-display text-3xl font-semibold">{lang === "hi" ? "ताज़ा अपडेट" : "Latest updates"}</h2>
           <ul className="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             {latest.map((r) => (
-              <li key={r.id} className="rounded-xl border border-line bg-white p-5">
+              <li key={r.id} className="hl rounded-xl border border-line bg-white p-5">
                 <StatusBadge last={r.last_date} start={r.start_date} lang={lang} />
-                <h3 className="mt-3 font-display text-lg font-semibold leading-snug"><Link href={`${kindPath(r.kind)}/${r.slug}`} className="hover:text-orange">{lang === "hi" && r.title_hi ? r.title_hi : r.title}</Link></h3>
-                {r.department && <p className="mt-1 text-sm text-slate-soft">{r.department}</p>}
+                <h3 className="mt-3 font-display text-lg font-semibold leading-snug"><Link href={`${kindPath(r.kind)}/${r.slug}`} className="hover:text-orange">{pickLangRequired(lang, r.title, r.title_hi)}</Link></h3>
+                {r.department && <p className="mt-1 text-sm text-slate-soft">{pickLangRequired(lang, r.department, r.department_hi)}</p>}
                 {r.last_date && statusOf(r.last_date, r.start_date) !== "closed" && <p className="mt-2 text-xs text-slate-soft">{lang === "hi" ? "अंतिम तिथि" : "Last date"}: {fmt(r.last_date)}</p>}
               </li>
             ))}

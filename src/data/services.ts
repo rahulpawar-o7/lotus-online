@@ -52,3 +52,6 @@ export const SERVICES: Svc[] = [
 ];
 
 export const ICON_NAMES = [...new Set([...SERVICES.map((s) => s.icon), ...CATEGORIES.map((c) => c.icon), "Briefcase", "Sparkles", "Phone"])].sort();
+
+// Admin-uploaded image wins; otherwise the bundled icon artwork for the built-in services.
+export const serviceImage = (s: Svc) => s.image || (SERVICES.some((x) => x.slug === s.slug) ? `/services/${s.slug}.webp` : null);

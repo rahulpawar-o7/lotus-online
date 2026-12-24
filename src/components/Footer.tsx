@@ -5,7 +5,7 @@ import { T, type Lang } from "@/lib/i18n";
 import type { Cat } from "@/data/services";
 import type { Settings } from "@/lib/content";
 
-export function Footer({ lang, s, cats }: { lang: Lang; s: Settings; cats: Cat[] }) {
+export function Footer({ lang, s, cats, isAdmin = false }: { lang: Lang; s: Settings; cats: Cat[]; isAdmin?: boolean }) {
   const PHONES = [s.phone_1, s.phone_2].filter((p) => p?.number);
   const EMAIL = s.email;
   const t = T[lang];
@@ -55,6 +55,9 @@ export function Footer({ lang, s, cats }: { lang: Lang; s: Settings; cats: Cat[]
             <Link href="/privacy" className="hover:text-white">{t.privacy}</Link>
             <Link href="/terms" className="hover:text-white">{t.terms}</Link>
             <Link href="/disclaimer" className="hover:text-white">{t.disc}</Link>
+            <Link href={isAdmin ? "/admin" : "/admin/login"} prefetch={false} className="font-semibold text-white/80 hover:text-orange">
+              {isAdmin ? t.nav.dashboard : (lang === "hi" ? "मालिक लॉगिन (Sign In)" : "Owner Sign In")}
+            </Link>
           </div>
         </div>
       </div>

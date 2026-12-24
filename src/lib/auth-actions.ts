@@ -8,7 +8,15 @@ import { configured } from "@/lib/updates";
 const schema = z.object({ email: z.string().trim().email().max(120), password: z.string().min(1).max(200) });
 const fails = new Map<string, number[]>();
 
-export type LoginState = { error?: string };
+export type LoginState = { error?: string; ok?: string };
+
+async function getSiteOrigin(): Promise<string> {
+  if (process.env.NEXT_PUBLIC_SITE_URL) return process.env.NEXT_PUBLIC_SITE_URL.replace(/\/$/, "");
+  const h = await headers();
+  const host = h.get("x-forwarded-host") ?? h.get("host") ?? "localhost:3000";
+  const proto = h.get("x-forwarded-proto") ?? (host.startsWith("localhost") ? "http" : "https");
+  return `${proto}://${host}`;
+}
 
 export async function login(_: LoginState, fd: FormData): Promise<LoginState> {
   if (!configured()) return { error: "Admin is not connected to the database yet. See SETUP.md." };
@@ -33,6 +41,30 @@ export async function login(_: LoginState, fd: FormData): Promise<LoginState> {
   redirect("/admin");
 }
 
+// One-time email login link (magic link). Only works for existing authorised admin accounts.
+export async function sendMagicLink(_: LoginState, fd: FormData): Promise<LoginState> {
+  if (!configured()) return { error: "Admin is not connected to the database yet. See SETUP.md." };
+  const ip = (await headers()).get("x-forwarded-for")?.split(",")[0] ?? "unknown";
+  const now = Date.now();
+  const recent = (fails.get(`otp:${ip}`) ?? []).filter((t) => now - t < 15 * 60_000);
+  if (recent.length >= 5) return { error: "Too many link requests. Please wait 15 minutes and try again." };
+
+  const email = z.string().trim().email().max(120).safeParse(fd.get("email"));
+  if (!email.success) return { error: "Enter a valid email address." };
+
+  fails.set(`otp:${ip}`, [...recent, now]);
+  const origin = await getSiteOrigin();
+  const db = await supabaseServer();
+  await db.auth.signInWithOtp({
+    email: email.data,
+    options: {
+      shouldCreateUser: false,
+      emailRedirectTo: `${origin}/auth/callback?next=/admin`,
+    },
+  });
+  return { ok: "If this email is an authorised admin (like lotusonline11@gmail.com), a one-time sign-in link has been sent. Check your inbox (and spam folder)." };
+}
+
 export async function logout() {
   const db = await supabaseServer();
   await db.auth.signOut();
@@ -40,11 +72,13 @@ export async function logout() {
 }
 
 export async function sendReset(_: LoginState, fd: FormData): Promise<LoginState> {
-  const email = z.string().email().safeParse(fd.get("email"));
+  if (!configured()) return { error: "Admin is not connected to the database yet. See SETUP.md." };
+  const email = z.string().trim().email().safeParse(fd.get("email"));
   if (!email.success) return { error: "Enter a valid email." };
+  const origin = await getSiteOrigin();
   const db = await supabaseServer();
-  await db.auth.resetPasswordForEmail(email.data, { redirectTo: `${process.env.NEXT_PUBLIC_SITE_URL}/auth/callback?next=/admin/set-password` });
-  return { error: "If this email belongs to an admin, a reset link has been sent." };
+  await db.auth.resetPasswordForEmail(email.data, { redirectTo: `${origin}/auth/callback?next=/admin/set-password` });
+  return { ok: "If this email belongs to an admin, a reset link has been sent." };
 }
 
 export async function setPassword(_: LoginState, fd: FormData): Promise<LoginState> {

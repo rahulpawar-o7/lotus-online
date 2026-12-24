@@ -6,6 +6,8 @@ import { getServices, getCategories, getSettings } from "@/lib/content";
 import { getLang } from "@/lib/lang";
 import { pickLang, pickLangRequired } from "@/lib/bilingual";
 import { Icon } from "@/components/Icon";
+import { DOCUMENTS } from "@/data/documents";
+import { serviceImage } from "@/data/services";
 import { ServiceCard } from "@/components/ServiceCard";
 import { waLink } from "@/lib/site";
 
@@ -32,6 +34,7 @@ export default async function Service({ params }: P) {
   const title = lang === "hi" ? s.hi : s.en;
   const desc = pickLangRequired(lang, s.desc, s.desc_hi);
   const details = pickLang(lang, s.details, s.details_hi);
+  const img = serviceImage(s);
   const cat = CATEGORIES.find((c) => c.slug === s.cat) ?? { slug: s.cat, en: "Services", hi: "सेवाएं", icon: "Layers" };
   const PHONES = [st.phone_1, st.phone_2].filter((p) => p?.number);
   const related = SERVICES.filter((x) => x.cat === s.cat && x.slug !== s.slug).slice(0, 3);
@@ -51,15 +54,22 @@ export default async function Service({ params }: P) {
           {s.price && <p className="mt-3 inline-block rounded-full bg-orange/10 px-4 py-1.5 font-semibold text-orange-700">{s.price}</p>}
         </div>
       </div>
-      {s.image && (
+      {img && (
         <div className="mt-6 overflow-hidden rounded-2xl border border-line bg-white">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={s.image} alt={title} className="max-h-96 w-full object-cover" loading="lazy" />
+          <img src={img} alt={title} className={`max-h-96 w-full ${s.image ? "object-cover" : "object-contain p-4"}`} />
         </div>
       )}
       <div className="mt-8 grid gap-6 md:grid-cols-[1fr_320px]">
         <div className="rounded-xl border border-line bg-white p-6">
           {details && <p className="mb-6 whitespace-pre-line leading-relaxed">{details}</p>}
+          {DOCUMENTS[s.slug] && (
+            <section className="mb-6">
+              <h2 className="font-display text-xl font-semibold">{lang === "hi" ? "ज़रूरी दस्तावेज़" : "Documents usually needed"}</h2>
+              <ul className="mt-3 list-disc space-y-1 pl-5 text-slate-soft">{DOCUMENTS[s.slug].map((d) => <li key={d}>{d}</li>)}</ul>
+              <p className="mt-2 text-xs text-slate-soft">{lang === "hi" ? "सूची बदल सकती है, आने से पहले व्हाट्सऐप पर पुष्टि करें।" : "This list can change. Please confirm on WhatsApp before visiting."}</p>
+            </section>
+          )}
           <h2 className="font-display text-xl font-semibold">{lang === "hi" ? "शुरू करने के लिए" : "How to get started"}</h2>
           <ol className="mt-4 list-decimal space-y-2 pl-5 text-slate-soft">
             <li>{lang === "hi" ? "हमें व्हाट्सऐप पर संदेश करें या कॉल करें।" : "Message or call us on WhatsApp."}</li>

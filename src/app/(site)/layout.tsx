@@ -1,16 +1,27 @@
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
+import { FloatingContact } from "@/components/FloatingContact";
+import { Splash } from "@/components/Splash";
 import { getLang } from "@/lib/lang";
 import { waLink } from "@/lib/site";
 import { getSettings, getCategories } from "@/lib/content";
+import { getCurrentAdmin } from "@/lib/admin";
 
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
-  const [lang, s, cats] = await Promise.all([getLang(), getSettings(), getCategories()]);
+  const [lang, s, cats, admin] = await Promise.all([
+    getLang(),
+    getSettings(),
+    getCategories(),
+    getCurrentAdmin(),
+  ]);
+  const isAdmin = !!admin;
   return (
     <>
-      <Navbar lang={lang} wa={waLink("Hello LOTUS ONLINE SERVICES, I would like some assistance.", s.whatsapp)} />
+      <Splash />
+      <Navbar lang={lang} wa={waLink("Hello LOTUS ONLINE SERVICES, I would like some assistance.", s.whatsapp)} isAdmin={isAdmin} />
       <main>{children}</main>
-      <Footer lang={lang} s={s} cats={cats} />
+      <FloatingContact wa={waLink("Hello LOTUS ONLINE SERVICES, I have an enquiry.", s.whatsapp)} phone={s.phone_1?.number} />
+      <Footer lang={lang} s={s} cats={cats} isAdmin={isAdmin} />
     </>
   );
 }
